@@ -1,0 +1,23 @@
+{
+  "name": "trading-intelligence-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Educational trading-intelligence dashboard: market data + sentiment + simple ML next-day estimates, with a Mistral-powered chat. Not financial advice.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@mistralai/mistralai": "^1.5.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
