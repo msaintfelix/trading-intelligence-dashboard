@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trading Intelligence Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Trading Intelligence Dashboard</h1>
+      <p class="subtitle">Top 10 S&amp;P 500 tickers &middot; next-day estimates &middot; news sentiment &middot; Mistral AI</p>
+    </div>
+    <div class="disclaimer-badge" title="Educational demo only">Educational demo &mdash; not financial advice</div>
+  </header>
+
+  <main>
+    <section id="dashboard">
+      <p id="status">Loading market data, news and models&hellip;</p>
+      <div id="grid" class="grid"></div>
+      <p class="hint">Double-click a tile for charts, feature contributions, explainability and news.</p>
+    </section>
+
+    <aside id="chat">
+      <h2>Ask the assistant</h2>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form">
+        <input id="chat-input" type="text" placeholder="Ask about a ticker or prediction&hellip;" autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </aside>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
