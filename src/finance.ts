@@ -14,17 +14,28 @@ export interface PriceBar {
 // endpoint that the website itself calls. It is unofficial, rate-limited,
 // and may change or return plain-text errors.
 export async function fetchDailyBars(symbol: string, range = "2y"): Promise<PriceBar[]> {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d`;
-  const res = await fetchWithRetry(url);
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(`Yahoo Finance request failed for ${symbol}: HTTP ${res.status} ${text.slice(0, 120)}`);
+  // Some share classes (e.g. BRK.B) 404 on the chart endpoint; retry with '-'.
+  const candidates = symbol.includes(".") ? [symbol, symbol.replace(/\./g, "-")] : [symbol];
+  let lastError = "";
+  for (const candidate of candidates) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(candidate)}?range=${range}&interval=1d`;
+    const res = await fetchWithRetry(url);
+    const text = await res.text();
+    if (!res.ok) {
+      lastError = `Yahoo Finance request failed for ${candidate}: HTTP ${res.status} ${text.slice(0, 120)}`;
+      continue;
+    }
+    return parseChartJson(candidate, text);
   }
+  throw new Error(lastError);
+}
+
+function parseChartJson(symbol: string, text: string): PriceBar[] {
   let json: any;
   try {
     json = JSON.parse(text);
   } catch {
-    throw new Error(`Yahoo Finance returned non-JSON for ${symbol} (HTTP ${res.status}, likely rate-limited): ${text.slice(0, 120)}`);
+    throw new Error(`Yahoo Finance returned non-JSON for ${symbol} (likely rate-limited): ${text.slice(0, 120)}`);
   }
   const result = json?.chart?.result?.[0];
   if (!result) {
