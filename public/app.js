@@ -63,7 +63,7 @@ function renderDashboard(tickers) {
         </div>`;
       drawSpark(tile.querySelector("canvas"), t.spark);
     }
-    tile.addEventListener("dblclick", () => openDetail(t.symbol));
+    tile.addEventListener("click", () => openDetail(t.symbol));
     grid.appendChild(tile);
   }
 }
