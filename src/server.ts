@@ -10,6 +10,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
+function mistralErrorMessage(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (msg.includes("401") || msg.toLowerCase().includes("invalid api key")) {
+    return "Mistral rejected the key (401 Invalid API Key). Create a fresh key at https://console.mistral.ai, set MISTRAL_API_KEY in .env, and restart the server.";
+  }
+  return msg;
+}
+
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 
@@ -85,7 +93,7 @@ Write 3-4 short plain-language sentences on what drove this estimate, then one l
     const explanation = contentToText(completion.choices?.[0]?.message?.content);
     res.json({ symbol, explanation });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : String(err) });
+    res.status(502).json({ error: mistralErrorMessage(err) });
   }
 });
 
@@ -123,7 +131,7 @@ app.post("/api/chat", async (req, res) => {
     const reply = contentToText(completion.choices?.[0]?.message?.content);
     res.json({ reply });
   } catch (err) {
-    res.status(502).json({ error: err instanceof Error ? err.message : String(err) });
+    res.status(502).json({ error: mistralErrorMessage(err) });
   }
 });
 

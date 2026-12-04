@@ -1,3 +1,5 @@
+import { fetchWithRetry } from "./util.js";
+
 export interface PriceBar {
   date: string;
   open: number;
@@ -9,14 +11,21 @@ export interface PriceBar {
 }
 
 // Yahoo Finance has no official free REST API; this uses the public chart
-// endpoint that the website itself calls. It is unofficial and may change.
+// endpoint that the website itself calls. It is unofficial, rate-limited,
+// and may change or return plain-text errors.
 export async function fetchDailyBars(symbol: string, range = "2y"): Promise<PriceBar[]> {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d`;
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+  const res = await fetchWithRetry(url);
+  const text = await res.text();
   if (!res.ok) {
-    throw new Error(`Yahoo Finance request failed for ${symbol}: HTTP ${res.status}`);
+    throw new Error(`Yahoo Finance request failed for ${symbol}: HTTP ${res.status} ${text.slice(0, 120)}`);
   }
-  const json: any = await res.json();
+  let json: any;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error(`Yahoo Finance returned non-JSON for ${symbol} (HTTP ${res.status}, likely rate-limited): ${text.slice(0, 120)}`);
+  }
   const result = json?.chart?.result?.[0];
   if (!result) {
     const desc = json?.chart?.error?.description ?? "no chart data";

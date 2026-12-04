@@ -1,4 +1,5 @@
 import { scoreText } from "./sentiment.js";
+import { fetchWithRetry } from "./util.js";
 
 export interface NewsItem {
   title: string;
@@ -21,38 +22,42 @@ export const COMPANY_NAMES: Record<string, string> = {
   XOM: "Exxon Mobil"
 };
 
-// GDELT DOC 2.0 API: free, no API key required.
+// GDELT DOC 2.0 API: free, no API key required. News is best-effort:
+// on any failure we return an empty list so the ticker still renders
+// (with neutral sentiment) instead of erroring out.
 export async function fetchNews(symbol: string): Promise<NewsItem[]> {
   const company = COMPANY_NAMES[symbol] ?? symbol;
   const params = new URLSearchParams({
     query: `${symbol} OR "${company}" stock market`,
     mode: "artlist",
-    maxrecords: "30",
+    maxrecords: "25",
     format: "json",
     sort: "DateDesc",
     timespan: "7d"
   });
   const url = `https://api.gdeltproject.org/api/v2/doc/doc?${params.toString()}`;
-  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
-  if (!res.ok) {
-    throw new Error(`GDELT news request failed for ${symbol}: HTTP ${res.status}`);
-  }
-  const json: any = await res.json();
+  try {
+    const res = await fetchWithRetry(url);
+    if (!res.ok) return [];
+    const json: any = await res.json();
   const articles: any[] = json?.articles ?? [];
-  return articles.map((a) => {
-    const rawDate: string = a.seendate ?? "";
-    const date = rawDate.length >= 8
-      ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
-      : "";
-    const title = String(a.title ?? "");
-    return {
-      title,
-      url: String(a.url ?? ""),
-      source: String(a.domain ?? "unknown"),
-      date,
-      sentiment: scoreText(title)
-    };
-  });
+    return articles.map((a) => {
+      const rawDate: string = a.seendate ?? "";
+      const date = rawDate.length >= 8
+        ? `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`
+        : "";
+      const title = String(a.title ?? "");
+      return {
+        title,
+        url: String(a.url ?? ""),
+        source: String(a.domain ?? "unknown"),
+        date,
+        sentiment: scoreText(title)
+      };
+    });
+  } catch {
+    return [];
+  }
 }
 
 export function sentimentByDate(news: NewsItem[]): Map<string, number> {
