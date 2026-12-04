@@ -12,7 +12,7 @@ import { sleep } from "./util.js";
 
 // Representative 10 largest S&P 500 constituents. Swap in the current
 // top-10-by-market-cap list if you want the exact ranking.
-export const TOP_TICKERS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "BRK.B", "XOM"];
+export const TOP_TICKERS = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "AVGO", "XOM"];
 
 export interface TickerSummary {
   symbol: string;

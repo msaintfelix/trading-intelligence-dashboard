@@ -18,7 +18,7 @@ export const COMPANY_NAMES: Record<string, string> = {
   META: "Meta Platforms",
   TSLA: "Tesla",
   JPM: "JPMorgan Chase",
-  "BRK.B": "Berkshire Hathaway",
+  AVGO: "Broadcom",
   XOM: "Exxon Mobil"
 };
 
