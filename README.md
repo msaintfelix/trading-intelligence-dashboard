@@ -22,9 +22,12 @@ are frequently wrong. Nothing here is financial advice.**
 
 ```bash
 npm install
-cp .env.example .env        # then put your key in .env: MISTRAL_API_KEY=...
+npm run setup               # prompts for your key (hidden input) and writes .env safely
 npm run dev                 # http://localhost:3000 (auto-reload via tsx)
 ```
+
+Alternative without a prompt: `open -e .env` (TextEdit) or `code .env` (VS Code), paste `MISTRAL_API_KEY=mstrl-...`, save.
+Or skip the file entirely: `MISTRAL_API_KEY=mstrl-... npm run dev`.
 
 Production-style run:
 
