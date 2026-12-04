@@ -8,6 +8,7 @@ import {
   type FeatureName
 } from "./features.js";
 import { contributions, predictReturn, trainRidge, type Contribution, type RidgeModel } from "./model.js";
+import { sleep } from "./util.js";
 
 // Representative 10 largest S&P 500 constituents. Swap in the current
 // top-10-by-market-cap list if you want the exact ranking.
@@ -47,7 +48,10 @@ export async function computeTicker(symbol: string): Promise<TickerDetail> {
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.detail;
 
   try {
-    const [bars, news] = await Promise.all([fetchDailyBars(symbol), fetchNews(symbol)]);
+    // Sequential with a small delay: Yahoo/GDELT rate-limit bursts of parallel calls.
+    const bars = await fetchDailyBars(symbol);
+    await sleep(400);
+    const news = await fetchNews(symbol);
     const sets = computeFeatureSets(bars, sentimentByDate(news));
     const rows = buildTrainingRows(bars, sets);
     const selected = selectFeatures(rows, 5);
