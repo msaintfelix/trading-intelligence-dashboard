@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Educational trading-intelligence dashboard: market data + sentiment + simple ML next-day estimates, with a Mistral-powered chat. Not financial advice.",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js"
